@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<!-- Time's Up nocca · v1.42 -->
+<!-- Time's Up nocca · v1.43 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1B2A8C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -559,6 +559,19 @@ textarea.field{min-height:130px;padding:12px 14px;resize:vertical;line-height:1.
 .home-modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
 .home-modes .btn.home-duo{flex:1 1 0;min-width:0;max-width:260px;padding:12px 14px;gap:10px;font-size:1.15rem}
 .home-modes .duo-ico svg{width:30px;height:30px}
+.home-modes.n3 .btn.home-duo{flex-direction:column;gap:4px;padding:10px 6px;text-align:center;max-width:200px}
+.home-modes.n3 .duo-txt{align-items:center;text-align:center}
+.speed-b{gap:12px}
+.speed-q{margin:0;font-weight:800;color:var(--muted);font-size:1rem}
+.speed-grid{display:grid;gap:12px;width:100%;max-width:520px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.speed-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.speed-btn{min-height:clamp(64px,10vh,110px);border:0;border-radius:22px;background:var(--team);color:var(--ink);font-family:var(--display);font-size:clamp(1.4rem,5vw,2.1rem);line-height:1.05;padding:8px 10px;cursor:pointer;overflow-wrap:anywhere;box-shadow:0 0 0 4px var(--paper),0 7px 0 4px rgba(6,10,50,.35);user-select:none;-webkit-user-select:none;transition:transform .06s ease}
+.speed-btn:active{transform:translateY(4px)}
+.speed-grid.n3 .speed-btn:last-child{grid-column:1/-1}
+.speed-b .round-btn.no{margin-top:4px}
+.speed-finders{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
+.speed-finders span{background:var(--team);color:var(--ink);font-weight:800;border-radius:999px;padding:4px 12px}
+.tr-by{flex:none;font-style:normal;background:var(--team);color:var(--ink);font-family:var(--body,inherit);font-weight:800;font-size:.95rem;border-radius:999px;padding:4px 12px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trio-how p{margin:0 0 8px;line-height:1.45;color:var(--muted)} .trio-how b{color:var(--paper)}
 .btn.home-duo:active{background:rgba(255,255,255,.16);box-shadow:none}
 .duo-ico{flex:none;display:grid;place-items:center;color:var(--sun)}
@@ -647,7 +660,7 @@ textarea.field{min-height:130px;padding:12px 14px;resize:vertical;line-height:1.
 
 <div id="app"></div>
 <div id="adm"></div>
-<div class="ver" id="ver" aria-hidden="true">v1.42</div>
+<div class="ver" id="ver" aria-hidden="true">v1.43</div>
 <div class="upd" id="upd" hidden>Mise à jour…</div>
 
 <script>
@@ -686,6 +699,7 @@ function cleanStr(v,max){return typeof v==="string"?v.replace(/[\u0000-\u001f<>]
 function cleanArr(v,n,max){return Array.isArray(v)?v.map(x=>cleanStr(x,max)).filter(Boolean).slice(0,n):[]}
 function makeCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 const ICON={
+  bolt:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18.5 3 6.5 18h8l-2 11 12-15h-8z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>',
   trio:'<svg viewBox="0 0 36 32" aria-hidden="true"><circle cx="18" cy="9" r="4.2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10.5 26c.5-4.6 3.6-7.6 7.5-7.6s7 3 7.5 7.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="7.5" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2 25.5c.4-3.6 2.5-5.8 5.5-5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="28.5" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M34 25.5c-.4-3.6-2.5-5.8-5.5-5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   duo:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11.5" cy="10" r="4.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M3 26.5c.6-5 4.1-8 8.5-8s7.9 3 8.5 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="11" r="3.9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M19.6 18.9c.6-.2 1.2-.3 1.9-.3 3.8 0 6.8 2.6 7.4 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
   qr:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 14h2.6v2.6H14zM17.4 17.4H20V20h-2.6z" fill="currentColor"/><path d="M18.7 14v1.3M14 18.7V20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -845,9 +859,10 @@ function vHome(){
     </div>
     <div class="home-actions">
       <div class="disc-wrap home-disc"><button class="disc" style="--team:var(--sun)" data-act="toSetup"><strong>Jouer</strong></button></div>
-      <div class="home-modes">
-        <button class="btn btn-ghost home-duo" data-act="toDuo"><span class="duo-ico">${ICON.duo}</span><span class="duo-txt">Mode duo<small>À deux</small></span></button>
-        <button class="btn btn-ghost home-duo" data-act="toTrio"><span class="duo-ico">${ICON.trio}</span><span class="duo-txt">Mode trio<small>À trois</small></span></button>
+      <div class="home-modes n3">
+        <button class="btn btn-ghost home-duo" data-act="toDuo"><span class="duo-ico">${ICON.duo}</span><span class="duo-txt">Duo<small>À deux</small></span></button>
+        <button class="btn btn-ghost home-duo" data-act="toTrio"><span class="duo-ico">${ICON.trio}</span><span class="duo-txt">Trio<small>À trois</small></span></button>
+        <button class="btn btn-ghost home-duo" data-act="toSpeed"><span class="duo-ico">${ICON.bolt}</span><span class="duo-txt">Rapidité<small>3 à 5</small></span></button>
       </div>
       <button class="link-btn" data-act="rules">Les règles</button>
     </div>
@@ -856,7 +871,7 @@ function vHome(){
 function settingsSummary(){
   const s=state.settings,n=s.cats.length,c=parseCustom(s.custom).length;
   const parts=[];
-  if(!(ONLINE&&s.phones)||s.setupMode==="trio")parts.push(s.cardCount+" cartes");
+  if(!(ONLINE&&s.phones)||s.setupMode==="trio"||s.setupMode==="speed")parts.push(s.cardCount+" cartes");
   parts.push(s.duration+" s par tour");
   parts.push(plural(n,"thème")+(s.cats.includes("hard")?" (18+)":""));
   if(c)parts.push(c>1?c+" mots perso":"1 mot perso");
@@ -865,6 +880,7 @@ function settingsSummary(){
 /* Getting ready: teams, where the cards come from, then the settings folded away */
 function vSetup(){
   if(state.settings.setupMode==="trio")return vTrioSetup();
+  if(state.settings.setupMode==="speed")return vTrioSetup("speed");
   const s=state.settings,phones=ONLINE&&s.phones;
   return `<div class="setup">
   <div class="topbar"><button class="icon-btn" data-act="toHome">← Accueil</button><span class="t-label">Préparer la partie</span><button class="icon-btn" data-act="rules">Règles</button></div>
@@ -900,28 +916,36 @@ function vSetup(){
 </div>`;
 }
 
-function vTrioSetup(){
-  const s=state.settings,n=s.trioNames||["","",""];
+function vTrioSetup(mode){
+  const s=state.settings,sp=mode==="speed";
+  const n=sp?(s.speedNames&&s.speedNames.length>=3?s.speedNames:["","",""]):(s.trioNames||["","",""]);
+  const title=sp?"Mode rapidité":"Mode trio";
   return `<div class="setup">
-  <div class="topbar"><button class="icon-btn" data-act="toHome">← Accueil</button><span class="t-label">Mode trio</span><button class="icon-btn" data-act="rules">Règles</button></div>
-  <h1 class="setup-title">Mode trio</h1>
+  <div class="topbar"><button class="icon-btn" data-act="toHome">← Accueil</button><span class="t-label">${title}</span><button class="icon-btn" data-act="rules">Règles</button></div>
+  <h1 class="setup-title">${title}</h1>
   <section class="panel">
-    <h2>Les trois joueurs</h2>
-    <div class="teams">${[0,1,2].map(i=>`<div class="team-row">
-      <span class="dot" style="--team:${TRIO_COLORS[i]}"></span>
-      <input id="trio-${i}" class="field" data-trio="${i}" value="${esc(n[i]||"")}" maxlength="18" placeholder="Prénom ${i+1}" aria-label="Prénom ${i+1}" autocomplete="off"><span></span>
+    <h2>${sp?"Les joueurs (3 à 5)":"Les trois joueurs"}</h2>
+    <div class="teams">${n.map((v,i)=>`<div class="team-row">
+      <span class="dot" style="--team:${SOLO_COLORS[i]}"></span>
+      <input id="${sp?"speed":"trio"}-${i}" class="field" data-${sp?"speed":"trio"}="${i}" value="${esc(v||"")}" maxlength="18" placeholder="Prénom ${i+1}" aria-label="Prénom ${i+1}" autocomplete="off">
+      ${sp&&n.length>3?`<button class="icon-btn" data-act="speedDel" data-i="${i}" aria-label="Retirer le joueur ${i+1}">✕</button>`:"<span></span>"}
     </div>`).join("")}</div>
+    ${sp&&n.length<5?`<button class="btn btn-ghost small" data-act="speedAdd">+ Ajouter un joueur</button>`:""}
   </section>
   <section class="panel">
     <button class="fold" data-act="toggleTrioHow" aria-expanded="${!!ui.trioHow}">
-      <span><b>Comment ça marche</b><small>Chacun pour soi, mais toujours à deux</small></span><i>${ui.trioHow?"Fermer":"Voir"}</i>
+      <span><b>Comment ça marche</b><small>${sp?"Chacun pour soi, le plus rapide marque":"Chacun pour soi, mais toujours à deux"}</small></span><i>${ui.trioHow?"Fermer":"Voir"}</i>
     </button>
-    ${ui.trioHow?`<div class="fold-body trio-how">
+    ${ui.trioHow?(sp?`<div class="fold-body trio-how">
+      <p>À chaque tour, <b>un joueur fait deviner à tous les autres</b> en même temps.</p>
+      <p>Le premier qui trouve le dit : celui qui fait deviner <b>touche son prénom</b>. <b>+1 point</b> pour celui qui a trouvé, <b>+1 point</b> pour celui qui fait deviner.</p>
+      <p>Chacun fait deviner à son tour, dans l'ordre. Mêmes 3 manches que d'habitude. Celui qui a le plus de points à la fin gagne.</p>
+    </div>`:`<div class="fold-body trio-how">
       <p>À chaque tour, <b>un joueur fait deviner à un autre</b>. Le troisième <b>arbitre</b> : il vérifie les règles et ne dit rien.</p>
       <p>Chaque carte trouvée donne <b>1 point aux deux joueurs du tour</b>. Vous avez donc toujours intérêt à en trouver un max.</p>
       <p>Les rôles tournent : chacun fait deviner <b>une fois à chacun</b> des deux autres, puis on recommence.</p>
       <p>Mêmes 3 manches que d'habitude. Celui qui a le plus de points à la fin gagne.</p>
-    </div>`:""}
+    </div>`):""}
   </section>
   <section class="panel">
     <button class="fold" data-act="toggleSettings" aria-expanded="${!!ui.settingsOpen}">
@@ -939,7 +963,7 @@ function vTrioSetup(){
     </div>`:""}
   </section>
   ${ui.err?`<p class="err">${esc(ui.err)}</p>`:""}
-  <button class="btn btn-sun start" data-act="startTrio">Lancer la partie</button>
+  <button class="btn btn-sun start" data-act="${sp?"startSpeed":"startTrio"}">Lancer la partie</button>
 </div>`;
 }
 function netBadge(){
@@ -987,6 +1011,34 @@ function playName(){
   if(!state.trio)return state.teams[state.teamIdx].name;
   const [g,h]=trioPair();return state.teams[g].name+" → "+state.teams[h].name;
 }
+/* ---------- Speed mode ("Rapidité"): 3 to 5 players, each for themselves ----------
+   One player describes to ALL the others at once. The first who finds: the describer touches their name.
+   +1 for the one who found and +1 for the describer. Describers take turns in order, across the 3 rounds. */
+const SOLO_COLORS=["#FF6B57","#3DDC97","#FFC93C","#6FD3FF","#FF8AD1"];
+function startSpeed(){
+  const s=state.settings,names=(s.speedNames||[]).map(n=>(n||"").trim()).filter(Boolean);
+  if(names.length<3||new Set(names.map(n=>n.toLowerCase())).size<names.length){ui.err="Entrez au moins trois prénoms différents.";render();return}
+  const deck=buildDeck(s);
+  if(deck.length<5){ui.err="Il faut au moins 5 mots pour jouer : coche une catégorie ou ajoute tes mots.";render();return}
+  ui.err="";
+  const teams=names.slice(0,5).map((n,i)=>({name:n,color:SOLO_COLORS[i],players:[]}));
+  Object.assign(state,{screen:"roundIntro",trio:false,speed:true,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
+    teamIdx:Math.floor(Math.random()*teams.length),scores:teams.map(()=>[0,0,0]),turn:null,duration:s.duration,
+    phoneTurns:false,roster:{},giverIdx:teams.map(()=>0),lastTurn:null,undo:null,turnNo:0});
+  window.scrollTo(0,0);render();
+}
+function doFoundBy(i){
+  const t=state.turn;if(!t||t.paused)return;
+  const idx=state.pile.shift();setRow(idx,true);t.rows.find(r=>r.i===idx).by=i;t.seq++;sfx.found();
+  if(!state.pile.length)endTurn("empty");else render();
+}
+// Recap: each touch moves the card to the next player who could have found it, then to "not found".
+function speedToggle(r){
+  const g=state.teamIdx,opts=state.teams.map((_,i)=>i).filter(i=>i!==g);
+  if(!r.ok){r.ok=true;r.by=opts[0];return}
+  const k=opts.indexOf(r.by);
+  if(k<0||k===opts.length-1){r.ok=false;r.by=null}else r.by=opts[k+1];
+}
 function startTrio(){
   const s=state.settings,names=(s.trioNames||[]).map(n=>(n||"").trim());
   if(names.filter(Boolean).length<3||new Set(names.map(n=>n.toLowerCase())).size<3){ui.err="Entrez trois prénoms différents.";render();return}
@@ -994,7 +1046,7 @@ function startTrio(){
   if(deck.length<5){ui.err="Il faut au moins 5 mots pour jouer : coche une catégorie ou ajoute tes mots.";render();return}
   ui.err="";
   const teams=names.map((n,i)=>({name:n,color:TRIO_COLORS[i],players:[]})),start=Math.floor(Math.random()*6);
-  Object.assign(state,{screen:"roundIntro",trio:true,trioIdx:start,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
+  Object.assign(state,{screen:"roundIntro",trio:true,speed:false,trioIdx:start,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
     teamIdx:TRIO_SEQ[start][0],scores:teams.map(()=>[0,0,0]),turn:null,duration:s.duration,
     phoneTurns:false,roster:{},giverIdx:teams.map(()=>0),lastTurn:null,undo:null,turnNo:0});
   window.scrollTo(0,0);render();
@@ -1141,7 +1193,7 @@ function vReady(){
       ${g?whoLine()+tabletFallback("go"):""}
       ${liveScores(teamTotals(),lastTurnInfo())}
       ${lateLine(state.lastTurn&&state.lastTurn.late)}
-      <p class="meta-line">${state.trio?esc(state.teams[3-trioPair()[0]-trioPair()[1]].name)+" arbitre · ":""}${plural(state.pile.length,"carte")} restante${state.pile.length>1?"s":""}${state.trio?"":" dans la manche"}</p>
+      <p class="meta-line">${state.trio?esc(state.teams[3-trioPair()[0]-trioPair()[1]].name)+" arbitre · ":state.speed?"Tout le monde devine · ":""}${plural(state.pile.length,"carte")} restante${state.pile.length>1?"s":""}${state.trio||state.speed?"":" dans la manche"}</p>
       ${undoLink()}
     </div>
   </div>`;
@@ -1150,17 +1202,19 @@ function vReady(){
 /* Live scores between turns: totals, a "+N" on the team that just played, a crown on the leader */
 function teamTotals(){return state.teams.map((x,i)=>({name:x.name,color:x.color,total:total(i)}))}
 function lastTurnInfo(){const l=state.lastTurn;if(!l||!state.teams[l.team])return null;
-  return {team:state.teams[l.team].name,pair:l.pair?l.pair.map(i=>state.teams[i].name):null,pts:l.pts}}
+  const gains=l.gains?Object.fromEntries(Object.entries(l.gains).map(([i,n])=>[state.teams[i].name,n])):null;
+  return {team:state.teams[l.team].name,pair:l.pair?l.pair.map(i=>state.teams[i].name):null,gains,pts:l.pts}}
 function liveScores(items,last){
   if(!items||!items.length)return "";
   const max=Math.max(...items.map(x=>x.total)),leaders=items.filter(x=>x.total===max).length;
   return `<div class="live-scores">${items.map(x=>{
-    const lead=max>0&&x.total===max,delta=last&&(last.pair?last.pair.includes(x.name):last.team===x.name);
+    const lead=max>0&&x.total===max,gain=last&&last.gains?last.gains[x.name]:undefined;
+    const delta=last&&(last.gains?gain!==undefined:last.pair?last.pair.includes(x.name):last.team===x.name),dp=last&&last.gains?gain:last&&last.pts;
     return `<div class="ls ${lead?"is-lead":""}" style="--team:${esc(x.color)}">
       ${lead?`<span class="ls-crown" aria-label="${leaders>1?"Égalité":"En tête"}">${ICON.crown}</span>`:""}
       <span class="ls-name">${esc(x.name)}</span>
       <span class="ls-total">${x.total}</span>
-      ${delta?`<span class="ls-delta ${last.pts?"":"zero"}">+${last.pts}</span>`:""}
+      ${delta?`<span class="ls-delta ${dp?"":"zero"}">+${dp}</span>`:""}
     </div>`;
   }).join("")}</div>`;
 }
@@ -1208,10 +1262,14 @@ function vTurn(){
           <span class="badge" aria-label="${left} cartes restantes">${left}</span>
         </div>
       </div>
-      <div class="stage-b">
+      ${state.speed?`<div class="stage-b speed-b">
+        <p class="speed-q">Qui a trouvé ?</p>
+        <div class="speed-grid n${state.teams.length-1}">${state.teams.map((p,i)=>i===state.teamIdx?"":`<button class="speed-btn" style="--team:${p.color}" data-act="foundBy" data-i="${i}">${esc(p.name)}</button>`).join("")}</div>
+        <button class="round-btn no" data-act="pass" aria-label="Passer">${ICON.no}</button>
+      </div>`:`<div class="stage-b">
         <button class="round-btn ok" data-act="found" aria-label="Trouvé">${ICON.ok}</button>
         <button class="round-btn no" data-act="pass" aria-label="Passer">${ICON.no}</button>
-      </div>
+      </div>`}
     </div>
     ${t.paused?`<div class="pause-layer"><h2>Pause</h2><p class="hint">La carte est cachée, le chrono est arrêté.</p><button class="btn btn-sun" data-act="resume">Reprendre</button><button class="btn btn-ghost small" data-act="menu">Menu</button></div>`:""}
   </div>`;
@@ -1234,14 +1292,16 @@ function vTurnEnd(){
     </div>`;
   }
   const who=state.trio?state.teams[trioPair()[0]].name+" et "+state.teams[trioPair()[1]].name:team.name;
+  const finders=state.speed?state.teams.map((p,i)=>({p,n:t.rows.filter(r=>r.ok&&r.by===i).length})).filter(x=>x.n):[];
   return `${topbar("Manche "+state.round+" · "+esc(playName()))}
   <div class="center-col">
     <h1 class="mega" style="font-size:clamp(2.6rem,10vw,4.4rem)">${title}</h1>
     <p class="recap-head"><b>+${plural(pts,"point")}</b> pour ${esc(who)}${state.trio&&pts>1?" (chacun)":""}</p>
+    ${finders.length?`<p class="speed-finders">${finders.map(x=>`<span style="--team:${x.p.color}">${esc(x.p.name)} +${x.n}</span>`).join("")}</p>`:""}
     ${t.rows.length?`<div class="recap">${t.rows.map((r,i)=>{
-      const cls=r.ok?"is-ok":(r.last?"is-last":"is-no");
-      return `<button class="tr ${cls}" data-act="toggleRow" data-i="${i}"><span>${esc(state.deck[r.i].w)}</span><i>${r.ok||r.last?ICON.ok:ICON.no}</i></button>`;
-    }).join("")}</div><p class="hint">Touche une carte pour corriger. La carte en pointillé était à l'écran quand le chrono a sonné.</p>${lateNote(t.rows)}`:`<p class="hint">Aucune carte ce tour-ci.</p>`}
+      const cls=r.ok?"is-ok":(r.last?"is-last":"is-no"),fp=state.speed&&r.ok&&r.by!=null?state.teams[r.by]:null;
+      return `<button class="tr ${cls}" data-act="toggleRow" data-i="${i}"><span>${esc(state.deck[r.i].w)}</span>${fp?`<em class="tr-by" style="--team:${fp.color}">${esc(fp.name)}</em>`:`<i>${r.ok||r.last?ICON.ok:ICON.no}</i>`}</button>`;
+    }).join("")}</div><p class="hint">${state.speed?"Touche une carte pour changer qui l'a trouvée.":"Touche une carte pour corriger."} La carte en pointillé était à l'écran quand le chrono a sonné.</p>${lateNote(t.rows)}`:`<p class="hint">Aucune carte ce tour-ci.</p>`}
     <button class="btn btn-sun wide" style="max-width:560px" data-act="confirmTurn">Valider</button>
   </div>`;
 }
@@ -1943,7 +2003,7 @@ function startGame(deckOverride){
   teams.forEach(t=>t.players=[]);
   // Teams chosen on the phones count in both modes (who reads each turn); phoneTurns only decides where the cards show.
   if(deckOverride&&L)Object.entries(L.players).forEach(([pid,p])=>{if(!p.name)return;roster[pid]={name:p.name};(teams[p.team||0]||teams[0]).players.push(pid)});
-  Object.assign(state,{screen:"roundIntro",trio:false,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
+  Object.assign(state,{screen:"roundIntro",trio:false,speed:false,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
     teamIdx:Math.floor(Math.random()*teams.length),scores:teams.map(()=>[0,0,0]),turn:null,duration:s.duration,
     phoneTurns,roster,giverIdx:teams.map(()=>0),lastTurn:null,undo:null,turnNo:0});
   window.scrollTo(0,0);render();
@@ -2006,6 +2066,12 @@ function confirmTurn(){
     state.scores[g][state.round-1]+=pts;state.scores[h][state.round-1]+=pts;
     state.lastTurn={team:g,pair:[g,h],pts,late};
     state.trioIdx=(state.trioIdx||0)+1;state.teamIdx=trioPair()[0];
+  }else if(state.speed){
+    const g=state.teamIdx,gains={[g]:0};
+    t.rows.forEach(r=>{if(!r.ok)return;gains[g]++;if(r.by!=null&&r.by!==g)gains[r.by]=(gains[r.by]||0)+1});
+    Object.keys(gains).forEach(i=>{state.scores[i][state.round-1]+=gains[i]});
+    state.lastTurn={team:g,gains,pts,late};
+    state.teamIdx=(g+1)%state.teams.length;
   }else{
   state.scores[state.teamIdx][state.round-1]+=pts;
   state.lastTurn={team:state.teamIdx,pts,late};
@@ -2031,6 +2097,7 @@ function undoLink(){
 }
 function resetGame(){
   if(state.trio)state.settings.setupMode="trio";
+  if(state.speed)state.settings.setupMode="speed";
   state={screen:"setup",settings:state.settings,code:state.code,online:state.online,admin:state.admin};
   ui={menu:false,rules:false,confirmQuit:false,err:"",shake:false,phones:false};
   render();
@@ -2086,6 +2153,10 @@ function hostAct(act,el){
     case "toSetup":state.settings.setupMode=null;ui.err="";state.screen="setup";window.scrollTo(0,0);render();break;
     case "toTrio":state.settings.setupMode="trio";ui.err="";ui.settingsOpen=false;state.screen="setup";window.scrollTo(0,0);render();break;
     case "startTrio":startTrio();break;
+    case "toSpeed":state.settings.setupMode="speed";ui.err="";ui.settingsOpen=false;state.screen="setup";window.scrollTo(0,0);render();break;
+    case "startSpeed":startSpeed();break;
+    case "speedAdd":{const s=state.settings;s.speedNames=(s.speedNames&&s.speedNames.length>=3?s.speedNames:["","",""]).slice();if(s.speedNames.length<5)s.speedNames.push("");render();const f=document.getElementById("speed-"+(s.speedNames.length-1));if(f)f.focus();break}
+    case "speedDel":{const s=state.settings;s.speedNames=(s.speedNames||[]).slice();if(s.speedNames.length>3)s.speedNames.splice(+el.dataset.i,1);render();break}
     case "toggleTrioHow":ui.trioHow=!ui.trioHow;render();break;
     case "toHome":state.screen="home";ui.err="";window.scrollTo(0,0);render();break;
     case "toDuo":case "duoBack":state.screen="duoSetup";ui.err="";ui.confirmClear=false;ui.settingsOpen=false;window.scrollTo(0,0);render();break;
@@ -2132,7 +2203,8 @@ function hostAct(act,el){
     case "lock":{const p=state.lobby&&state.lobby.players[el.dataset.pid];if(p){p.locked=!p.locked;render();broadcastTick()}break}
     case "pause":pauseTurn();render();break;
     case "resume":resumeTurn();render();break;
-    case "toggleRow":{const r=state.turn&&state.turn.rows[+el.dataset.i];if(r){r.ok=!r.ok;render()}break}
+    case "toggleRow":{const r=state.turn&&state.turn.rows[+el.dataset.i];if(r){if(state.speed)speedToggle(r);else r.ok=!r.ok;render()}break}
+    case "foundBy":doFoundBy(+el.dataset.i);break;
     case "confirmTurn":confirmTurn();break;
     case "undoTurn":undoTurn();break;
     case "recapTablet":if(state.turn){state.turn.onPhone=false;ui.confirmTablet=false;render()}break;
@@ -2151,6 +2223,7 @@ function hostAct(act,el){
 }
 document.addEventListener("input",e=>{
   const el=e.target,s=state.settings;
+  if(el.dataset&&el.dataset.speed!=null){const s=state.settings;s.speedNames=(s.speedNames&&s.speedNames.length>=3?s.speedNames:["","",""]).slice();s.speedNames[+el.dataset.speed]=el.value;save()}
   if(el.dataset&&el.dataset.trio!=null){const s=state.settings;s.trioNames=(s.trioNames||["","",""]).slice();s.trioNames[+el.dataset.trio]=el.value;save()}
   if(el.dataset&&el.dataset.team!=null){s.teams[+el.dataset.team].name=el.value;save();clearTimeout(ui.teamT);ui.teamT=setTimeout(lobbyTeamsChanged,500)}
   else if(el.id==="duo-a"){s.duoA=el.value;save()}
@@ -2597,7 +2670,7 @@ function start(data){
 /* ---------- auto update ----------
    On launch and each time the app comes back to the screen, it checks GitHub for a newer
    index.html and reloads itself (never in the middle of a turn). No need to redo the bookmark. */
-const VERSION="v1.42";
+const VERSION="v1.43";
 let newVer=null;
 function calmToReload(){
   if(ROLE!=="host")return !(pn.tick&&pn.tick.me&&pn.tick.screen==="turn");
