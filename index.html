@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<!-- Time's Up nocca · v1.43 -->
+<!-- Time's Up nocca · v1.44 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1B2A8C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -486,6 +486,7 @@ textarea.field{min-height:130px;padding:12px 14px;resize:vertical;line-height:1.
 .pause-layer h2{font-family:var(--display);font-size:3.4rem;color:var(--paper)}
 .hint{color:var(--muted);font-size:.95rem}
 .late-note{max-width:560px;margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,201,60,.14);color:var(--sun);font-weight:700;font-size:.92rem;line-height:1.35;text-align:center}
+.carry-line{margin:0;max-width:560px;text-align:center;font-weight:700;color:var(--muted)} .carry-line b{color:var(--sun)}
 .late-line{margin:0;color:var(--sun);font-weight:700;font-size:.85rem;opacity:.9;text-align:center}
 
 /* Turn recap */
@@ -660,7 +661,7 @@ textarea.field{min-height:130px;padding:12px 14px;resize:vertical;line-height:1.
 
 <div id="app"></div>
 <div id="adm"></div>
-<div class="ver" id="ver" aria-hidden="true">v1.43</div>
+<div class="ver" id="ver" aria-hidden="true">v1.44</div>
 <div class="upd" id="upd" hidden>Mise à jour…</div>
 
 <script>
@@ -1022,7 +1023,7 @@ function startSpeed(){
   if(deck.length<5){ui.err="Il faut au moins 5 mots pour jouer : coche une catégorie ou ajoute tes mots.";render();return}
   ui.err="";
   const teams=names.slice(0,5).map((n,i)=>({name:n,color:SOLO_COLORS[i],players:[]}));
-  Object.assign(state,{screen:"roundIntro",trio:false,speed:true,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
+  Object.assign(state,{screen:"roundIntro",trio:false,speed:true,carry:0,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
     teamIdx:Math.floor(Math.random()*teams.length),scores:teams.map(()=>[0,0,0]),turn:null,duration:s.duration,
     phoneTurns:false,roster:{},giverIdx:teams.map(()=>0),lastTurn:null,undo:null,turnNo:0});
   window.scrollTo(0,0);render();
@@ -1046,7 +1047,7 @@ function startTrio(){
   if(deck.length<5){ui.err="Il faut au moins 5 mots pour jouer : coche une catégorie ou ajoute tes mots.";render();return}
   ui.err="";
   const teams=names.map((n,i)=>({name:n,color:TRIO_COLORS[i],players:[]})),start=Math.floor(Math.random()*6);
-  Object.assign(state,{screen:"roundIntro",trio:true,speed:false,trioIdx:start,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
+  Object.assign(state,{screen:"roundIntro",trio:true,speed:false,carry:0,trioIdx:start,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
     teamIdx:TRIO_SEQ[start][0],scores:teams.map(()=>[0,0,0]),turn:null,duration:s.duration,
     phoneTurns:false,roster:{},giverIdx:teams.map(()=>0),lastTurn:null,undo:null,turnNo:0});
   window.scrollTo(0,0);render();
@@ -1146,6 +1147,7 @@ function vRoundIntro(){
       <div class="titles"><h1 class="mega">Manche ${r}</h1><p class="mega-sub">${R.title}</p></div>
       <p class="round-rules">${R.rules}</p>
     </div>
+    ${state.carry>0?`<p class="carry-line">Avec le temps qui restait : <b>${carrySec()} s</b></p>`:""}
     ${giverOf()?`<div class="btn btn-team as-label" style="--team:${t.color}"><small>Ça commence avec</small><strong>${esc(playName())}</strong></div>
       ${whoLine()}${tabletFallback("go")}`
     :`${tabletReaderLine()}<button class="btn btn-team" style="--team:${t.color}" data-act="go"><small>${state.trio?"Ça commence : "+esc(t.name)+" fait deviner à":"Ça commence avec"}</small><strong>${esc(state.trio?state.teams[trioPair()[1]].name:t.name)}</strong></button>`}
@@ -1311,6 +1313,12 @@ function lateNote(rows){
   return rows.some(r=>r.last&&r.ok)?`<p class="late-note">Règle officielle : la carte à l'écran quand le chrono sonne ne compte pas. À compter seulement si la tablette a bugué.</p>`:"";
 }
 function lateLine(on){return on?`<p class="late-line">Le dernier mot du tour précédent a été compté après le chrono.</p>`:""}
+function carrySec(){return Math.ceil((state.carry||0)/1000)}
+function carryLine(){
+  if(!(state.carry>0))return "";
+  const who=state.trio||state.speed?esc(state.teams[state.teamIdx].name):esc(state.teams[state.teamIdx].name);
+  return `<p class="carry-line">${who} a fait deviner la dernière carte : ${state.trio||state.speed?"il":"elle"} commence la manche suivante avec <b>${carrySec()} s</b>.</p>`;
+}
 function vRoundEnd(){
   const r=state.round;
   return `${topbar("Fin de la manche "+r)}
@@ -1318,6 +1326,7 @@ function vRoundEnd(){
     <div class="titles"><h1 class="mega">Manche ${r}</h1><p class="mega-sub">Fin de manche</p></div>
     ${board()}
     ${lateLine(state.lastTurn&&state.lastTurn.late&&state.undo)}
+    ${r<3?carryLine():""}
     <button class="btn btn-sun wide" style="max-width:560px" data-act="nextRound">${r<3?"Manche suivante":"Résultat final"}</button>
     ${undoLink()}
   </div>`;
@@ -1358,6 +1367,7 @@ function vRules(){
       <li>Une manche se termine quand toutes les cartes sont trouvées.</li>
       <li>✓ = carte trouvée, 1 point. ✗ = on passe, la carte retourne dans la pioche.</li>
       <li>Quand le chrono sonne, la carte en cours ne compte pas, même si elle a été trouvée juste avant : il fallait appuyer à temps.</li>
+      <li>L'équipe qui fait deviner la dernière carte d'une manche commence la manche suivante avec le temps qui lui restait.</li>
     </ul>
     ${ROUNDS.map((R,i)=>`<h3>Manche ${i+1} · ${R.title}</h3><p>${R.rules}</p>`).join("")}
     <p>Après 3 manches, l'équipe avec le plus de points gagne.</p>
@@ -2003,13 +2013,14 @@ function startGame(deckOverride){
   teams.forEach(t=>t.players=[]);
   // Teams chosen on the phones count in both modes (who reads each turn); phoneTurns only decides where the cards show.
   if(deckOverride&&L)Object.entries(L.players).forEach(([pid,p])=>{if(!p.name)return;roster[pid]={name:p.name};(teams[p.team||0]||teams[0]).players.push(pid)});
-  Object.assign(state,{screen:"roundIntro",trio:false,speed:false,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
+  Object.assign(state,{screen:"roundIntro",trio:false,speed:false,carry:0,teams,deck,pile:shuffle(deck.map((_,i)=>i)),round:1,
     teamIdx:Math.floor(Math.random()*teams.length),scores:teams.map(()=>[0,0,0]),turn:null,duration:s.duration,
     phoneTurns,roster,giverIdx:teams.map(()=>0),lastTurn:null,undo:null,turnNo:0});
   window.scrollTo(0,0);render();
 }
 function startTurn(forceTablet){
-  const ms=state.duration*1000,g=giverOf();
+  const ms=state.carry>0?state.carry:state.duration*1000,g=giverOf();
+  state.carry=0;
   state.turnNo=(state.turnNo||0)+1;state.undo=null;
   state.turn={rows:[],left:ms,endsAt:Date.now()+ms,paused:false,reason:null,seq:0,giver:g,onPhone:!forceTablet&&!!(g&&pidOnline(g))};
   state.screen="turn";lastSec=null;ui.confirmTablet=false;
@@ -2047,7 +2058,10 @@ function setRow(idx,ok,last){
   if(r){r.ok=ok;r.last=!!last}else rows.push({i:idx,ok,last:!!last});
 }
 function endTurn(reason){
-  const t=state.turn;t.reason=reason;t.left=0;t.paused=false;ui.confirmTablet=false;
+  const t=state.turn;
+  // Time left when the team found the last card of the round: they start the next round with it.
+  t.leftover=reason==="empty"?Math.max(0,t.paused?t.left:t.endsAt-Date.now()):0;
+  t.reason=reason;t.left=0;t.paused=false;ui.confirmTablet=false;
   if(reason==="time"&&state.pile.length)setRow(state.pile[0],false,true);
   if(reason==="time")sfx.buzz();
   state.screen="turnEnd";render();
@@ -2055,7 +2069,8 @@ function endTurn(reason){
 function confirmTurn(){
   const t=state.turn;let pts=0;ui.confirmTablet=false;
   // Snapshot so a too-quick "Valider" can be undone until the next turn starts.
-  state.undo=JSON.parse(JSON.stringify({pile:state.pile,scores:state.scores,lastTurn:state.lastTurn||null,giverIdx:state.giverIdx||null,teamIdx:state.teamIdx,trioIdx:state.trioIdx||0,turn:t}));
+  state.undo=JSON.parse(JSON.stringify({pile:state.pile,scores:state.scores,lastTurn:state.lastTurn||null,giverIdx:state.giverIdx||null,teamIdx:state.teamIdx,trioIdx:state.trioIdx||0,carry:state.carry||0,turn:t}));
+  const before={teamIdx:state.teamIdx,trioIdx:state.trioIdx||0,giverIdx:state.giverIdx?state.giverIdx.slice():null};
   t.rows.forEach(r=>{
     if(r.ok){state.pile=state.pile.filter(x=>x!==r.i);pts++}
     else if(!state.pile.includes(r.i))state.pile.push(r.i);
@@ -2079,6 +2094,11 @@ function confirmTurn(){
   state.pile=shuffle(state.pile);
   state.teamIdx=(state.teamIdx+1)%state.teams.length;
   }
+  // Round cleared with time left (rounds 1 and 2): same team, same player, starts the next round with that time.
+  state.carry=0;
+  if(!state.pile.length&&t.reason==="empty"&&(t.leftover||0)>=1000&&state.round<3){
+    state.carry=t.leftover;Object.assign(state,before);
+  }
   state.turn=null;
   state.screen=state.pile.length?"ready":"roundEnd";
   window.scrollTo(0,0);render();
@@ -2086,7 +2106,7 @@ function confirmTurn(){
 /* Back to the recap of the turn just validated (only until the next turn or round starts) */
 function undoTurn(){
   const u=state.undo;if(!u||!(state.screen==="ready"||state.screen==="roundEnd"))return;
-  Object.assign(state,{pile:u.pile,scores:u.scores,lastTurn:u.lastTurn,giverIdx:u.giverIdx,teamIdx:u.teamIdx,trioIdx:u.trioIdx||0,turn:u.turn,undo:null,screen:"turnEnd"});
+  Object.assign(state,{pile:u.pile,scores:u.scores,lastTurn:u.lastTurn,giverIdx:u.giverIdx,teamIdx:u.teamIdx,trioIdx:u.trioIdx||0,carry:u.carry||0,turn:u.turn,undo:null,screen:"turnEnd"});
   ui.confirmTablet=false;window.scrollTo(0,0);render();
 }
 function undoLink(){
@@ -2213,7 +2233,7 @@ function hostAct(act,el){
       if(state.round>=3){state.screen="gameEnd";render();break}
       state.round++;state.pile=shuffle(state.deck.map((_,i)=>i));state.screen="roundIntro";window.scrollTo(0,0);render();break;
     case "rematch":
-      state.lastTurn=null;state.undo=null;
+      state.lastTurn=null;state.undo=null;state.carry=0;
       state.round=1;state.scores=state.teams.map(()=>[0,0,0]);state.pile=shuffle(state.deck.map((_,i)=>i));
       state.teamIdx=Math.floor(Math.random()*state.teams.length);
       if(state.trio){state.trioIdx=Math.floor(Math.random()*6);state.teamIdx=trioPair()[0]}
@@ -2670,7 +2690,7 @@ function start(data){
 /* ---------- auto update ----------
    On launch and each time the app comes back to the screen, it checks GitHub for a newer
    index.html and reloads itself (never in the middle of a turn). No need to redo the bookmark. */
-const VERSION="v1.43";
+const VERSION="v1.44";
 let newVer=null;
 function calmToReload(){
   if(ROLE!=="host")return !(pn.tick&&pn.tick.me&&pn.tick.screen==="turn");
